@@ -163,3 +163,67 @@ En los tres casos el tamanio baja en 1.
 - Eliminar la primera: la lista solo mueve la cabeza al siguiente; el arreglo (shift) tiene que correr todos los elementos un puesto.
 
 Conclusión: la lista enlazada es mejor para agregar y quitar al inicio. El arreglo es mejor para ir directo a una posición.
+
+## Día 2 · MiniReto 5 · La sala de espera: una cola de turnos
+
+### Dibujo antes de programar
+
+Una cola es FIFO: el primero que llega es el primero que sale. Se atiende por el frente y se llega por el final.
+
+1. Cola vacía
+
+- frente = null, final = null, tamanio = 0
+
+2. Encolar a Lola
+
+- frente -> [Lola] <- final
+- tamanio = 1 (frente y final son el mismo nodo)
+
+3. Encolar a Toby
+
+- frente -> [Lola] -> [Toby] <- final
+- tamanio = 2
+
+4. Encolar a Mía
+
+- frente -> [Lola] -> [Toby] -> [Mía] <- final
+- tamanio = 3
+
+5. Desencolar una vez (sale Lola)
+
+- frente -> [Toby] -> [Mía] <- final
+- tamanio = 2
+- Cambia: frente pasa a ser Toby. El final no cambia.
+
+**Idea clave:** encolar solo toca el final y desencolar solo toca el frente. Ninguno de los dos recorre la cola.
+
+
+
+### Paso 5 · Medición con 100.000 turnos
+
+Encolé y desencolé 100.000 turnos con las dos implementaciones (node pruebas/compararCola.js), midiendo con console.time:
+
+- Cola (nodos): 13.979 ms
+- Arreglo (push + shift): 7.720 s (7.720 ms)
+
+Resultado: la Cola con nodos fue unas 550 veces más rápida.
+
+### Paso 6 · Complejidad de cada operación
+
+| Operación | Cola (nodos) | Arreglo (push / shift) |
+|---|---|---|
+| encolar | O(1) | O(1) con push |
+| desencolar | O(1) | O(n) con shift |
+| verFrente | O(1) | O(1) con arreglo[0] |
+| estaVacia | O(1) | O(1) con length |
+| tamanio | O(1) | O(1) con length |
+
+### ¿Por qué la diferencia?
+
+- En la Cola, desencolar solo mueve la referencia frente al siguiente nodo. No importa si esperan 5 o 100.000 turnos: siempre es un solo paso, O(1).
+- En el arreglo, shift saca el elemento de la posición 0 y luego corre todos los demás un puesto hacia adelante (el 1 pasa al 0, el 2 al 1...). Con n turnos son n movimientos: O(n).
+- Vaciar 100.000 turnos con shift es repetir un trabajo O(n) 100.000 veces. Por eso tardó casi 8 segundos.
+- Con la Cola son 100.000 pasos de O(1). Por eso tardó solo 14 milisegundos.
+- Encolar es O(1) en las dos: push agrega al final sin mover nada, y la Cola usa la referencia final.
+
+Conclusión: para una fila de turnos, la Cola con nodos es la mejor opción, porque llamar al siguiente no depende de cuántos estén esperando.

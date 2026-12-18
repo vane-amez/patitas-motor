@@ -27,6 +27,8 @@ Proyecto de Algoritmia 2 · Semana 7.
 node pruebas/nodos.js       # nodos enlazados a mano y enlace perdido
 node pruebas/lista.js       # agregar al inicio y al final (seis casos)
 node pruebas/casosBorde.js  # buscar, insertar después y eliminar (casos borde)
+node pruebas/cola.js          # cola de turnos de la recepción (FIFO)
+node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
 ```
 
 ## Estructuras que contiene
@@ -35,4 +37,5 @@ node pruebas/casosBorde.js  # buscar, insertar después y eliminar (casos borde)
 - `src/ListaEnlazada.js`: lista enlazada con cabeza, cola y tamanio. Agrega al inicio y al final en O(1), recorre, busca, inserta después de un nodo y elimina.
 - `src/RegistroClinico.js`: guarda una ListaEnlazada por mascota, usando un objeto donde la clave es el nombre de la mascota.
 - `src/reporte.js`: carga los datos de la clínica y muestra el reporte de historiales.
+- `src/Cola.js`: cola FIFO con frente y final, hecha con nodos. Encolar y desencolar en O(1).
 - `bitacora.md`: diagramas, casos borde, complejidades y la comparación lista vs. arreglo.
