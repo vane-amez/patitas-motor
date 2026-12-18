@@ -1,6 +1,6 @@
-# Patitas Motor · v0.1
+# Patitas Motor · v0.2
 
-Motor de historiales clínicos de la veterinaria Patitas, hecho en JavaScript (Node.js). Cada historial es una lista enlazada: cada atención apunta a la siguiente, en orden cronológico. El motor guarda los historiales de varias mascotas y genera un reporte con sus atenciones, su costo total y su última vacunación.
+Motor de la veterinaria Patitas, hecho en JavaScript (Node.js). Guarda el historial clínico de cada mascota como una lista enlazada, organiza la sala de espera con colas (urgencias primero) y permite deshacer y rehacer cambios con pilas. La simulación de la mañana integra todo: llegan las mascotas, se atienden con la política de urgencias, cada atención queda en su historial y un error de registro se corrige con deshacer.
 
 Proyecto de Algoritmia 2 · Semana 7.
 
@@ -16,7 +16,11 @@ Proyecto de Algoritmia 2 · Semana 7.
    git clone https://github.com/vane-amez/patitas-motor.git
    cd patitas-motor
    ```
-2. Ejecuta el reporte de historiales:
+2. Ejecuta la simulación completa de la mañana (v0.2):
+   ```bash
+   node src/simulacion.js
+   ```
+3. Ejecuta el reporte de historiales (v0.1):
    ```bash
    node src/reporte.js
    ```
@@ -24,24 +28,32 @@ Proyecto de Algoritmia 2 · Semana 7.
 ### Pruebas
 
 ```bash
-node pruebas/nodos.js       # nodos enlazados a mano y enlace perdido
-node pruebas/lista.js       # agregar al inicio y al final (seis casos)
-node pruebas/casosBorde.js  # buscar, insertar después y eliminar (casos borde)
+node pruebas/nodos.js         # nodos enlazados a mano y enlace perdido
+node pruebas/lista.js         # agregar al inicio y al final (seis casos)
+node pruebas/casosBorde.js    # buscar, insertar después y eliminar (casos borde)
 node pruebas/cola.js          # cola de turnos de la recepción (FIFO)
 node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
-node src/simulacion.js        # simulación de la mañana con urgencias y generales
 node pruebas/editor.js        # deshacer y rehacer con dos pilas
 ```
 
+## Funcionalidades
+
+- Historial clínico por mascota, con búsqueda, inserción y eliminación de atenciones.
+- Reporte de historiales con número de atenciones, costo total y última vacunación.
+- Sala de espera con dos colas: urgencias primero y orden de llegada dentro de cada tipo.
+- Simulación de la mañana con horas de atención, tiempos de espera y promedios.
+- Deshacer y rehacer cambios en los historiales.
+- Validación: llamar al siguiente con la sala vacía muestra un aviso y no falla.
+
 ## Estructuras que contiene
 
-- `src/Nodo.js`: clase Nodo, con un dato (la atención) y la referencia al siguiente nodo.
-- `src/ListaEnlazada.js`: lista enlazada con cabeza, cola y tamanio. Agrega al inicio y al final en O(1), recorre, busca, inserta después de un nodo y elimina.
-- `src/RegistroClinico.js`: guarda una ListaEnlazada por mascota, usando un objeto donde la clave es el nombre de la mascota.
-- `src/reporte.js`: carga los datos de la clínica y muestra el reporte de historiales.
-- `src/Cola.js`: cola FIFO con frente y final, hecha con nodos. Encolar y desencolar en O(1).
-- `src/Recepcion.js`: dos colas (urgencias y generales). Atiende primero urgencias y respeta el orden de llegada en cada una.
-- `src/simulacion.js`: simula la mañana del sábado y muestra el orden, las esperas y los promedios.
-- `src/Pila.js`: pila LIFO hecha con nodos. Apilar, desapilar y verTope en O(1).
+- `src/Nodo.js`: un dato y la referencia al siguiente nodo.
+- `src/ListaEnlazada.js`: lista enlazada con cabeza, cola y tamanio (historial de una mascota).
+- `src/RegistroClinico.js`: una ListaEnlazada por mascota, guardadas en un objeto por nombre.
+- `src/Cola.js`: cola FIFO hecha con nodos. Encolar y desencolar en O(1).
+- `src/Recepcion.js`: dos colas (urgencias y generales) con prioridad.
+- `src/Pila.js`: pila LIFO hecha con nodos. Apilar y desapilar en O(1).
 - `src/Editor.js`: envuelve al RegistroClinico y permite deshacer y rehacer con dos pilas.
-- `bitacora.md`: diagramas, casos borde, complejidades y la comparación lista vs. arreglo.
+- `src/simulacion.js`: simulación integrada de la mañana del sábado.
+- `src/reporte.js`: reporte de historiales de la v0.1.
+- `bitacora.md`: diagramas, trazas, cálculos a mano, complejidades y tablas comparativas.

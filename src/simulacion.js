@@ -1,6 +1,11 @@
 const Recepcion = require('./Recepcion');
+const Editor = require('./Editor');
 
 const DURACION = 20; // minutos por atención
+
+// Error de la recepcionista: al atender a Kira, lo registra en Luna
+const ERROR_AL_ATENDER = 'Kira';
+const MASCOTA_EQUIVOCADA = 'Luna';
 
 // '8:05' -> 485 minutos
 function aMinutos(hora) {
@@ -27,8 +32,10 @@ const llegadas = [
 ];
 
 const recepcion = new Recepcion();
-let reloj = aMinutos(llegadas[0].horaLlegada); // hora actual en minutos
-let siguienteLlegada = 0; // posición de la próxima mascota por llegar
+const editor = new Editor(); // aquí quedan los historiales (con deshacer)
+
+let reloj = aMinutos(llegadas[0].horaLlegada);
+let siguienteLlegada = 0;
 
 // Acumuladores para los promedios
 let esperaUrgencias = 0;
@@ -36,26 +43,28 @@ let cantidadUrgencias = 0;
 let esperaGenerales = 0;
 let cantidadGenerales = 0;
 
-console.log('===== MAÑANA DEL SÁBADO · ORDEN DE ATENCIÓN =====');
+// Aquí se guardan las líneas del reporte para mostrarlas al final
+const reporte = [];
+
+console.log('===== EVENTOS DE LA MAÑANA =====');
 
 while (siguienteLlegada < llegadas.length || recepcion.hayEsperando()) {
-  // 1. Registrar a todos los que ya llegaron hasta la hora actual
+  // 1. Registrar a todos los que ya llegaron
   while (siguienteLlegada < llegadas.length && aMinutos(llegadas[siguienteLlegada].horaLlegada) <= reloj) {
     recepcion.registrarLlegada(llegadas[siguienteLlegada]);
     siguienteLlegada++;
   }
 
-  // 2. Si no hay nadie esperando, el reloj salta a la próxima llegada
+  // 2. Si no hay nadie, el reloj salta a la próxima llegada
   if (!recepcion.hayEsperando()) {
     reloj = aMinutos(llegadas[siguienteLlegada].horaLlegada);
     continue;
   }
 
-  // 3. El consultorio está libre: llamar al siguiente
+  // 3. Llamar al siguiente y calcular su espera
   const turno = recepcion.llamarSiguiente();
   const espera = reloj - aMinutos(turno.horaLlegada);
-
-  console.log(`${turno.mascota} (${turno.tipo}) | llegó ${turno.horaLlegada} | atendido ${aHora(reloj)} | espera ${espera} min`);
+  reporte.push(`${turno.mascota} (${turno.tipo}) | llegó ${turno.horaLlegada} | atendido ${aHora(reloj)} | espera ${espera} min`);
 
   if (turno.tipo === 'Urgencia') {
     esperaUrgencias += espera;
@@ -65,10 +74,53 @@ while (siguienteLlegada < llegadas.length || recepcion.hayEsperando()) {
     cantidadGenerales++;
   }
 
-  // 4. El consultorio queda ocupado 20 minutos
+  // 4. Registrar la atención en el historial a través del Editor
+  const atencion = { fecha: 'Sábado', hora: aHora(reloj), motivo: turno.motivo, tipo: turno.tipo };
+
+  if (turno.mascota === ERROR_AL_ATENDER) {
+    // Simulación del error: se registra en la mascota equivocada
+    editor.agregar(MASCOTA_EQUIVOCADA, atencion);
+    console.log(`Error: la atención de ${turno.mascota} se registró en ${MASCOTA_EQUIVOCADA}.`);
+  } else {
+    editor.agregar(turno.mascota, atencion);
+  }
+
+  // 5. Detectar el error: la última acción debe ser de la mascota atendida
+  const ultima = editor.pilaDeshacer.verTope();
+  if (ultima.mascota !== turno.mascota) {
+    console.log(`Detectado: la última acción quedó en ${ultima.mascota}, pero se atendió a ${turno.mascota}.`);
+    editor.deshacer();
+    console.log(`Corregido con deshacer. Historial de ${ultima.mascota}: ${editor.registro.obtenerHistorial(ultima.mascota).obtenerTamanio()} atención(es).`);
+    editor.agregar(turno.mascota, atencion);
+    console.log(`Atención registrada correctamente en ${turno.mascota}.`);
+  }
+
+  // 6. El consultorio queda ocupado 20 minutos
   reloj += DURACION;
 }
 
-console.log('\n===== TIEMPOS DE ESPERA PROMEDIO =====');
-console.log(`Urgencias: ${(esperaUrgencias / cantidadUrgencias).toFixed(2)} min`);
-console.log(`Generales: ${(esperaGenerales / cantidadGenerales).toFixed(2)} min`);
+// Reporte de atención
+console.log('\n===== REPORTE DE ATENCIÓN =====');
+for (const linea of reporte) {
+  console.log(linea);
+}
+console.log(`\nEspera promedio urgencias: ${(esperaUrgencias / cantidadUrgencias).toFixed(2)} min`);
+console.log(`Espera promedio generales: ${(esperaGenerales / cantidadGenerales).toFixed(2)} min`);
+
+// Historiales actualizados
+console.log('\n===== HISTORIALES ACTUALIZADOS =====');
+let totalAtenciones = 0;
+for (const mascota of editor.registro.obtenerMascotas()) {
+  const historial = editor.registro.obtenerHistorial(mascota);
+  totalAtenciones += historial.obtenerTamanio();
+  console.log(`${mascota} (${historial.obtenerTamanio()} atención):`);
+  historial.recorrer((a) => {
+    console.log(`  ${a.fecha} ${a.hora} | ${a.motivo} | ${a.tipo}`);
+  });
+}
+console.log(`\nTotal de atenciones registradas: ${totalAtenciones}`);
+
+// Validación de seguridad: llamar con la sala vacía
+console.log('\n===== PRUEBA: LLAMAR CON LA SALA VACÍA =====');
+const nadie = recepcion.llamarSiguiente();
+console.log(`llamarSiguiente devolvió: ${nadie}`);

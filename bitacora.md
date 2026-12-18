@@ -368,3 +368,34 @@ Las pilas se muestran con el tope primero.
 - node pruebas/editor.js muestra OK en los ocho pasos: el historial y el tamaño de las dos pilas son los esperados.
 - El último rehacer devuelve false y no cambia nada, porque "eliminar A" se perdió al hacer la acción nueva (agregar C).
 - Deshacer y rehacer con las pilas vacías devuelven false sin errores.
+
+
+
+## Día 2 · MiniReto 8 · Patitas v0.2: la recepción completa
+
+### Qué hace la simulación integrada
+
+- La Recepcion (dos colas) decide a quién atender: urgencias primero y, dentro de cada tipo, por orden de llegada.
+- Cada atención terminada se registra en el historial de la mascota a través del Editor, que usa el RegistroClinico y sus listas enlazadas.
+- Error simulado: al atender a Kira, la recepcionista registra la atención en Luna.
+- Detección: después de registrar reviso el tope de la pila de deshacer. Si la mascota de esa acción no es la que se atendió, hay un error.
+- Corrección: deshacer quita la atención de Luna (vuelve a tener 1) y luego se registra en Kira.
+- Seguridad: si se llama al siguiente con la sala vacía, la Recepcion muestra un aviso y devuelve null, sin fallar.
+
+### Resultado
+
+- Orden y esperas iguales al MiniReto 6: promedio urgencias 8,33 min y generales 58,75 min.
+- Las siete atenciones quedaron en el historial correcto, una por mascota.
+- Llamar con la sala vacía muestra el aviso y no produce errores.
+
+### Estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Complejidad principal |
+|---|---|---|---|
+| Nodo | Secuencial | Guarda una atención o un turno y la referencia al siguiente | Crear: O(1) |
+| ListaEnlazada | Secuencial | Historial clínico de cada mascota, en orden cronológico | agregar al inicio/final O(1), buscar O(n), insertarDespuesDe O(n), eliminar O(n), recorrer O(n) |
+| RegistroClinico | Secuencial (una lista por mascota) | Guarda los historiales de todas las mascotas por nombre | registrarAtencion O(1), obtenerHistorial O(1) |
+| Cola | FIFO | Fila de turnos de la sala de espera | encolar O(1), desencolar O(1), verFrente O(1) |
+| Recepcion | FIFO (dos colas con prioridad) | Atiende urgencias antes que generales | registrarLlegada O(1), llamarSiguiente O(1) |
+| Pila | LIFO | Guarda las acciones para deshacer y rehacer | apilar O(1), desapilar O(1), verTope O(1) |
+| Editor | LIFO (dos pilas) | Deshacer y rehacer cambios en los historiales | agregar O(1), eliminar O(n), deshacer/rehacer O(n) (sacar de la pila es O(1), pero ajustar la lista puede recorrerla) |

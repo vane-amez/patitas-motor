@@ -16,8 +16,13 @@ class Recepcion {
     }
   }
 
-  // Atiende primero urgencias; si no hay, generales. Si no hay nadie, null
+    // Atiende primero urgencias; si no hay, generales.
+  // Si la sala está vacía, avisa y devuelve null sin fallar.
   llamarSiguiente() {
+    if (!this.hayEsperando()) {
+      console.log('Aviso: la sala está vacía, no hay a quién llamar.');
+      return null;
+    }
     if (!this.urgencias.estaVacia()) {
       return this.urgencias.desencolar();
     }
