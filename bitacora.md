@@ -533,3 +533,71 @@ Resultado incorrecto: $631.800. El correcto es $702.000.
 - Mientras más niveles tenga el catálogo, más veces se repite. Con el catálogo completo daría $970.380 en vez de $1.170.000.
 
 Corrección: separar la suma del descuento. sumarServicios suma todo sin descuento (780.000) y precioPaquete aplica el 10 % una sola vez al final (780.000 x 0,9 = 702.000).
+
+
+
+## Día 3 · MiniReto 11 · El historial, de forma recursiva
+
+### La lista como estructura recursiva
+
+Una lista enlazada es un nodo seguido de otra lista más pequeña (la que empieza en nodo.siguiente). Por eso cada operación se puede escribir así:
+
+- Caso base: el nodo es null (lista vacía).
+- Reducción: llamar con nodo.siguiente.
+- Combinación: juntar el dato del nodo con el resultado del resto.
+
+Cada método recursivo usa una función auxiliar que recibe un nodo:
+
+- tamanioRecursivo -> contarDesde(nodo): 0 si es null; si no, 1 + contarDesde(siguiente).
+- costoTotalRecursivo -> sumarCostoDesde(nodo): 0 si es null; si no, costo + sumarCostoDesde(siguiente).
+- buscarRecursivo -> buscarDesde(nodo, condicion): null si es null; el dato si cumple; si no, buscarDesde(siguiente).
+- imprimirAlReves -> imprimirAlRevesDesde(nodo): si es null no hace nada; si no, primero imprime el resto y después este nodo.
+
+### ¿Por qué imprimirAlReves funciona sin arreglos ni pilas?
+
+Con Lola: [02/02] -> [15/03] -> [20/05] -> null
+
+- La función se llama con 02/02, que antes de imprimir se llama con 15/03, que se llama con 20/05, que se llama con null.
+- Pila de llamadas en ese momento: [02/02, 15/03, 20/05, null]
+- null es el caso base y termina. Entonces termina 20/05: imprime 20/05.
+- Después termina 15/03: imprime 15/03. Por último 02/02: imprime 02/02.
+
+La pila de llamadas de JavaScript guarda cada llamada pendiente, y las va cerrando de la última a la primera (LIFO). Es como si usara una Pila sin que yo la escriba.
+
+### Resultados: recursiva vs. iterativa
+
+Con los historiales de Lola, Toby y Mía, las versiones recursivas dan lo mismo que las iterativas:
+
+- Tamaño: Lola 3, Toby 3, Mía 2
+- Costo: Lola $275.000, Toby $265.000, Mía $280.000
+- Vacunación: Lola 02/02, Toby 05/04, Mía null
+
+### Desbordamiento de pila con 100.000 atenciones
+
+- 1.000 y 5.000 atenciones: tamanioRecursivo funciona.
+- 100.000 atenciones: RangeError: Maximum call stack size exceeded.
+- La versión iterativa (obtenerTamanio) da 100000 sin problema.
+
+¿Por qué?
+
+- Cada llamada recursiva queda guardada en la pila de llamadas hasta que termina la siguiente. Con 100.000 nodos habría 100.000 llamadas pendientes al mismo tiempo: eso es memoria O(n).
+- La pila de llamadas de Node.js tiene un tamaño limitado. En mi computador se llena con unas 10.000 llamadas, y por eso falla.
+- La versión iterativa usa un solo while con una variable (actual): memoria O(1). No importa cuántos nodos haya.
+
+### Tabla comparativa
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---|---|---|---|
+| Tamaño | O(1) con obtenerTamanio (O(n) si se cuenta con while) | O(1) | O(n) | O(n) |
+| Costo total | O(n) | O(1) | O(n) | O(n) |
+| Buscar | O(n) | O(1) | O(n) | O(n) |
+| Imprimir al revés | O(n) | O(n) (necesita un arreglo o una Pila) | O(n) | O(n) (pila de llamadas) |
+
+### Decisión: versión oficial del motor
+
+- Tamaño: iterativa (obtenerTamanio). Es O(1) porque el tamaño ya está guardado; la recursiva es O(n) y además puede desbordar la pila.
+- Costo total: iterativa (costoTotal). Mismo tiempo O(n), pero memoria O(1) y nunca desborda.
+- Buscar: iterativa (buscar). Mismo tiempo, memoria O(1) y no tiene límite de tamaño.
+- Imprimir al revés: recursiva (imprimirAlReves). Las dos usan memoria O(n), y la recursiva es la más corta y clara. El historial de una mascota tiene pocas atenciones (muy lejos de 10.000), así que no hay riesgo de desbordar. Si algún día los historiales fueran enormes, la cambiaría por una versión iterativa con la Pila del MiniReto 7.
+
+Conclusión: la recursión hace el código más claro, pero cada llamada ocupa memoria en la pila. Para recorrer una lista, el while es más seguro.

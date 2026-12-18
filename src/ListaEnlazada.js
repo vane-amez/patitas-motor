@@ -128,6 +128,75 @@ class ListaEnlazada {
 
         return null; // no existe: la lista no cambia
     }
+
+    
+  // ===== Versión iterativa de costo total (para comparar) =====
+
+  // O(n) tiempo, O(1) memoria
+  costoTotal() {
+    let total = 0;
+    this.recorrer((dato) => {
+      total += dato.costo;
+    });
+    return total;
+  }
+
+  // ===== Versiones recursivas =====
+  // Idea: una lista es un nodo seguido de otra lista más pequeña.
+  // Caso base: el nodo es null (lista vacía).
+
+  // Cuenta los nodos de forma recursiva
+  tamanioRecursivo() {
+    return this.contarDesde(this.cabeza);
+  }
+
+  contarDesde(nodo) {
+    if (nodo === null) {
+      return 0; // caso base: no hay más nodos
+    }
+    return 1 + this.contarDesde(nodo.siguiente); // este nodo + el resto
+  }
+
+  // Suma los costos de forma recursiva
+  costoTotalRecursivo() {
+    return this.sumarCostoDesde(this.cabeza);
+  }
+
+  sumarCostoDesde(nodo) {
+    if (nodo === null) {
+      return 0; // caso base
+    }
+    return nodo.dato.costo + this.sumarCostoDesde(nodo.siguiente);
+  }
+
+  // Busca de forma recursiva el primer dato que cumpla la condición
+  buscarRecursivo(condicion) {
+    return this.buscarDesde(this.cabeza, condicion);
+  }
+
+  buscarDesde(nodo, condicion) {
+    if (nodo === null) {
+      return null; // caso base: llegó al final sin encontrarlo
+    }
+    if (condicion(nodo.dato)) {
+      return nodo.dato; // lo encontró: se detiene
+    }
+    return this.buscarDesde(nodo.siguiente, condicion);
+  }
+
+  // Imprime del último al primero, sin arreglos ni pilas
+  // formato: función que convierte cada dato en texto
+  imprimirAlReves(formato = (dato) => dato) {
+    this.imprimirAlRevesDesde(this.cabeza, formato);
+  }
+
+  imprimirAlRevesDesde(nodo, formato) {
+    if (nodo === null) {
+      return; // caso base
+    }
+    this.imprimirAlRevesDesde(nodo.siguiente, formato); // primero imprime el resto...
+    console.log(formato(nodo.dato));                    // ...y después este nodo
+  }
 }
 
 module.exports = ListaEnlazada;
