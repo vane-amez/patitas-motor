@@ -92,3 +92,44 @@ Uso A, B, C para las atenciones que ya están y N para la nueva.
 - aArreglo: O(n). Visita cada nodo una vez para copiarlo al arreglo.
 
 O(1) significa que tarda lo mismo con 3 atenciones o con 1 millón. O(n) significa que tarda más mientras más atenciones haya.
+
+
+
+## Día 1 · MiniReto 3 · Corregir el historial sin romper la cadena
+
+### Dibujos antes de programar: los tres casos de eliminación
+
+Para eliminar uso dos variables que avanzan juntas: anterior (el nodo de atrás) y actual (el nodo que estoy revisando).
+
+**1. Eliminar la cabeza (A)**
+
+- Antes: cabeza -> [A] -> [B] -> [C] <- cola
+- Después: cabeza -> [B] -> [C] <- cola
+- Cambia: cabeza pasa a ser B. Si A era el único nodo, cabeza y cola quedan en null.
+
+**2. Eliminar un nodo intermedio (B)**
+
+- Antes: cabeza -> [A] -> [B] -> [C] <- cola
+- Después: cabeza -> [A] -> [C] <- cola
+- Cambia: A.siguiente (el anterior) ahora apunta a C. Así B queda fuera sin cortar la cadena.
+
+**3. Eliminar la cola (C)**
+
+- Antes: cabeza -> [A] -> [B] -> [C] <- cola
+- Después: cabeza -> [A] -> [B] <- cola
+- Cambia: B.siguiente pasa a null y cola pasa a ser B.
+
+En los tres casos el tamanio baja en 1.
+
+### Complejidad de cada operación
+
+- buscar: O(n). En el peor caso revisa todos los nodos.
+- insertarDespuesDe: O(n). Primero tiene que buscar el nodo; insertar ya es O(1).
+- eliminar: O(n). Primero tiene que buscar el nodo; quitarlo ya es O(1). Si es la cabeza, es O(1).
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+- Para eliminar la cola, el nodo de atrás (el penúltimo) tiene que quedar apuntando a null y convertirse en la nueva cola.
+- Pero cada nodo solo conoce al siguiente, no al anterior. La cola no sabe quién está detrás de ella.
+- Por eso hay que empezar en la cabeza y recorrer hasta encontrar el penúltimo. Eso es O(n).
+- Agregar al final es O(1) porque solo se necesita la cola. Eliminar al final necesita el penúltimo, y ese no lo tenemos guardado.
