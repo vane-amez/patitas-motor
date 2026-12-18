@@ -1,4 +1,4 @@
-const RegistroClinico = require('./RegistroClinico');
+const RegistroClinico = require('./dominio/RegistroClinico');
 
 function pesos(valor) {
   return '$' + valor.toLocaleString('es-CO');

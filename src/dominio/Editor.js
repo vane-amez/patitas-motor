@@ -1,5 +1,5 @@
 const RegistroClinico = require('./RegistroClinico');
-const Pila = require('./Pila');
+const Pila = require('../estructuras/Pila');
 
 // Envuelve al RegistroClinico y permite deshacer y rehacer
 class Editor {

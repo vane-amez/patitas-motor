@@ -601,3 +601,40 @@ Con los historiales de Lola, Toby y Mía, las versiones recursivas dan lo mismo 
 - Imprimir al revés: recursiva (imprimirAlReves). Las dos usan memoria O(n), y la recursiva es la más corta y clara. El historial de una mascota tiene pocas atenciones (muy lejos de 10.000), así que no hay riesgo de desbordar. Si algún día los historiales fueran enormes, la cambiaría por una versión iterativa con la Pila del MiniReto 7.
 
 Conclusión: la recursión hace el código más claro, pero cada llamada ocupa memoria en la pila. Para recorrer una lista, el while es más seguro.
+
+
+
+## Día 3 · MiniReto 12 · Patitas v1.0: lanzamiento
+
+### Qué hice en este reto
+
+- demo.js muestra en un solo comando las cinco partes del motor: catálogo, simulación, deshacer/rehacer, historiales y búsqueda con ruta y paquete.
+- Organicé src/ en dos carpetas: estructuras/ (Nodo, ListaEnlazada, Cola, Pila) y dominio/ (RegistroClinico, Recepcion, Editor, catalogo). Actualicé las rutas de los require.
+- pruebas/todo.js prueba un caso normal y un caso borde de cada estructura. Resultado: 27 OK, 0 FALLA.
+- El README quedó como documentación del producto, con la tabla de complejidades.
+
+## Cierre de la semana: resumen de los 12 MiniRetos
+
+1. La consulta cero: creé la clase Nodo y enlacé a mano las atenciones de Lola. Aprendí que si se pierde un enlace se pierde todo lo que sigue.
+2. El historial como lista: ListaEnlazada con cabeza y cola, para agregar al inicio y al final en O(1).
+3. Corregir el historial: buscar, insertarDespuesDe y eliminar, cuidando los casos de cabeza, cola y lista vacía.
+4. Patitas v0.1: RegistroClinico con una lista por mascota y el reporte de historiales. Comparé lista vs. arreglo.
+5. La sala de espera: Cola FIFO con nodos. Desencolar es O(1); con shift el arreglo tardó casi 8 segundos con 100.000 turnos.
+6. Urgencias primero: Recepcion con dos colas y simulación por minutos. El programa coincidió con mi cálculo a mano.
+7. Deshacer y rehacer: Pila LIFO y Editor con dos pilas de acciones reversibles.
+8. Patitas v0.2: simulación integrada; cada atención va al historial y un error se corrige con deshacer.
+9. El catálogo anidado: funciones recursivas para contar, listar con sangría y medir la profundidad.
+10. Rutas y paquetes: búsquedas recursivas con retorno temprano, rutas y paquetes con el descuento aplicado una sola vez.
+11. El historial recursivo: versiones recursivas de la lista. Con 100.000 nodos se desborda la pila de llamadas.
+12. Patitas v1.0: demostración final, carpetas, pruebas automáticas y documentación.
+
+### Qué estructura elegí para cada problema y por qué
+
+- Historial clínico -> ListaEnlazada: las atenciones llegan en orden y se agregan al final en O(1). Corregir el historial (insertar o eliminar en medio) solo cambia enlaces, sin mover los demás elementos.
+- Sala de espera -> Cola: la regla es "el primero que llega es el primero que sale" (FIFO). Con nodos, encolar y desencolar son O(1).
+- Urgencias -> dos Colas: así la prioridad es solo revisar primero la cola de urgencias, y dentro de cada cola se respeta la llegada.
+- Deshacer y rehacer -> dos Pilas: siempre se deshace la última acción (LIFO), y la pila de rehacer guarda lo deshecho.
+- Catálogo de servicios -> recursión: cada categoría tiene subcategorías con la misma forma, así que una sola función recorre cualquier profundidad.
+- Operaciones del historial -> versión iterativa: tienen el mismo tiempo que las recursivas, pero memoria O(1) y no desbordan la pila.
+
+Conclusión: no hay una estructura mejor para todo. Cada problema de Patitas tiene una regla (orden, prioridad, deshacer, jerarquía) y elegí la estructura que cumple esa regla con el menor costo.

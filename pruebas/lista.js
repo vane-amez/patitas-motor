@@ -1,4 +1,4 @@
-const ListaEnlazada = require('../src/ListaEnlazada');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 
 // Cuenta los nodos reales siguiendo las flechas (para comparar con tamanio)
 function contarNodos(lista) {

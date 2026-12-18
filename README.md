@@ -1,62 +1,99 @@
-# Patitas Motor · v0.2
+# Patitas Motor · v1.0
 
-Motor de la veterinaria Patitas, hecho en JavaScript (Node.js). Guarda el historial clínico de cada mascota como una lista enlazada, organiza la sala de espera con colas (urgencias primero) y permite deshacer y rehacer cambios con pilas. La simulación de la mañana integra todo: llegan las mascotas, se atienden con la política de urgencias, cada atención queda en su historial y un error de registro se corrige con deshacer.
+Motor de gestión para la veterinaria Patitas, hecho en JavaScript (Node.js) sin librerías externas. Resuelve cuatro necesidades de la clínica con estructuras de datos hechas a mano:
+
+- **Historiales clínicos:** cada mascota tiene su historial como una lista enlazada, en orden cronológico.
+- **Recepción:** la sala de espera usa colas; las urgencias se atienden antes que las consultas generales.
+- **Correcciones:** la recepcionista puede deshacer y rehacer cambios en los historiales con dos pilas.
+- **Catálogo de servicios:** las categorías anidadas se recorren con recursión para listar, buscar rutas y calcular paquetes.
 
 Proyecto de Algoritmia 2 · Semana 7.
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org) instalado.
+- [Node.js](https://nodejs.org) instalado (cualquier versión reciente).
 - No necesita instalar librerías.
 
-## Cómo ejecutarlo
+## Cómo ejecutar la demostración
 
-1. Descarga el proyecto:
-   ```bash
-   git clone https://github.com/vane-amez/patitas-motor.git
-   cd patitas-motor
-   ```
-2. Ejecuta la simulación completa de la mañana (v0.2):
-   ```bash
-   node src/simulacion.js
-   ```
-3. Ejecuta el reporte de historiales (v0.1):
-   ```bash
-   node src/reporte.js
-   ```
+```bash
+git clone https://github.com/vane-amez/patitas-motor.git
+cd patitas-motor
+node demo.js
+```
 
-### Pruebas
+La demostración muestra cinco secciones:
+
+1. Catálogo de servicios con su jerarquía.
+2. Simulación de la mañana con urgencias (orden, horas y esperas).
+3. Corrección con deshacer y rehacer.
+4. Historiales finales de las mascotas atendidas.
+5. Búsqueda de un servicio con su ruta y el precio del paquete.
+
+## Cómo ejecutar las pruebas
+
+Prueba final de todas las estructuras (caso normal y caso borde de cada una):
+
+```bash
+node pruebas/todo.js
+```
+
+Pruebas de cada MiniReto:
 
 ```bash
 node pruebas/nodos.js         # nodos enlazados a mano y enlace perdido
-node pruebas/lista.js         # agregar al inicio y al final (seis casos)
-node pruebas/casosBorde.js    # buscar, insertar después y eliminar (casos borde)
-node pruebas/cola.js          # cola de turnos de la recepción (FIFO)
+node pruebas/lista.js         # agregar al inicio y al final
+node pruebas/casosBorde.js    # buscar, insertar después y eliminar
+node pruebas/cola.js          # cola de turnos (FIFO)
 node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
 node pruebas/editor.js        # deshacer y rehacer con dos pilas
-node pruebas/busquedas.js     # búsqueda, rutas, paquetes y rango de precios
+node pruebas/catalogo.js      # catálogo recursivo
+node pruebas/busquedas.js     # búsquedas, rutas y paquetes
 node pruebas/recursiva.js     # recursiva vs. iterativa y desbordamiento de pila
+node src/reporte.js           # reporte de historiales (v0.1)
+node src/simulacion.js        # simulación integrada (v0.2)
 ```
 
-## Funcionalidades
+## Estructura del proyecto
 
-- Historial clínico por mascota, con búsqueda, inserción y eliminación de atenciones.
-- Reporte de historiales con número de atenciones, costo total y última vacunación.
-- Sala de espera con dos colas: urgencias primero y orden de llegada dentro de cada tipo.
-- Simulación de la mañana con horas de atención, tiempos de espera y promedios.
-- Deshacer y rehacer cambios en los historiales.
-- Validación: llamar al siguiente con la sala vacía muestra un aviso y no falla.
+```
+patitas-motor/
+├── demo.js
+├── src/
+│   ├── estructuras/   Nodo, ListaEnlazada, Cola, Pila
+│   ├── dominio/       RegistroClinico, Recepcion, Editor, catalogo
+│   ├── reporte.js
+│   └── simulacion.js
+├── pruebas/
+├── bitacora.md
+└── README.md
+```
 
-## Estructuras que contiene
+## Estructuras implementadas y su uso en Patitas
 
-- `src/Nodo.js`: un dato y la referencia al siguiente nodo.
-- `src/ListaEnlazada.js`: lista enlazada con cabeza, cola y tamanio (historial de una mascota).
-- `src/RegistroClinico.js`: una ListaEnlazada por mascota, guardadas en un objeto por nombre.
-- `src/Cola.js`: cola FIFO hecha con nodos. Encolar y desencolar en O(1).
-- `src/Recepcion.js`: dos colas (urgencias y generales) con prioridad.
-- `src/Pila.js`: pila LIFO hecha con nodos. Apilar y desapilar en O(1).
-- `src/Editor.js`: envuelve al RegistroClinico y permite deshacer y rehacer con dos pilas.
-- `src/simulacion.js`: simulación integrada de la mañana del sábado.
-- `src/reporte.js`: reporte de historiales de la v0.1.
-- `src/catalogo.js`: catálogo de servicios anidado y funciones recursivas para contar, listar y medir su profundidad.
-- `bitacora.md`: diagramas, trazas, cálculos a mano, complejidades y tablas comparativas.
+- **Nodo** (`src/estructuras/Nodo.js`): guarda un dato y la referencia al siguiente. Es la pieza de la lista, la cola y la pila.
+- **ListaEnlazada** (`src/estructuras/ListaEnlazada.js`): secuencial, con cabeza, cola y tamaño. Es el historial clínico de cada mascota.
+- **Cola** (`src/estructuras/Cola.js`): FIFO, con frente y final. Es la fila de turnos de la sala de espera.
+- **Pila** (`src/estructuras/Pila.js`): LIFO, con tope. Guarda las acciones para deshacer y rehacer.
+- **RegistroClinico** (`src/dominio/RegistroClinico.js`): guarda una ListaEnlazada por mascota, en un objeto donde la clave es el nombre.
+- **Recepcion** (`src/dominio/Recepcion.js`): dos colas (urgencias y generales); atiende primero urgencias.
+- **Editor** (`src/dominio/Editor.js`): envuelve al RegistroClinico y usa dos pilas para deshacer y rehacer.
+- **catalogo** (`src/dominio/catalogo.js`): catálogo anidado con funciones recursivas para contar, listar, medir profundidad, buscar, armar rutas y calcular paquetes.
+
+## Tabla de complejidades
+
+| Estructura | Operación | Complejidad |
+|---|---|---|
+| ListaEnlazada | agregarAlFinal, agregarAlInicio | O(1) |
+| ListaEnlazada | obtenerTamanio, estaVacia | O(1) |
+| ListaEnlazada | buscar, insertarDespuesDe, eliminar | O(n) |
+| ListaEnlazada | recorrer, aArreglo, costoTotal | O(n) |
+| ListaEnlazada | versiones recursivas (tamaño, costo, buscar, imprimirAlReves) | O(n) tiempo y O(n) memoria |
+| Cola | encolar, desencolar, verFrente, estaVacia, tamanio | O(1) |
+| Pila | apilar, desapilar, verTope, estaVacia, tamanio | O(1) |
+| RegistroClinico | registrarAtencion, obtenerHistorial | O(1) |
+| Recepcion | registrarLlegada, llamarSiguiente | O(1) |
+| Editor | agregar | O(1) |
+| Editor | eliminar, deshacer, rehacer | O(n) (buscar la atención en la lista) |
+| catalogo | contarServicios, listarCatalogo, profundidad, precioPaquete, serviciosEnRango | O(n), n = categorías y servicios |
+| catalogo | buscarServicio, rutaDeServicio | O(n) en el peor caso; se detienen al encontrar |

@@ -5,7 +5,7 @@ const {
   rutaDeServicio,
   precioPaquete,
   serviciosEnRango,
-} = require('../src/catalogo');
+} = require('../src/dominio/catalogo');
 
 function pesos(valor) {
   return '$' + valor.toLocaleString('es-CO');
