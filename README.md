@@ -29,6 +29,7 @@ node pruebas/lista.js       # agregar al inicio y al final (seis casos)
 node pruebas/casosBorde.js  # buscar, insertar después y eliminar (casos borde)
 node pruebas/cola.js          # cola de turnos de la recepción (FIFO)
 node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
+node src/simulacion.js        # simulación de la mañana con urgencias y generales
 ```
 
 ## Estructuras que contiene
@@ -38,4 +39,6 @@ node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
 - `src/RegistroClinico.js`: guarda una ListaEnlazada por mascota, usando un objeto donde la clave es el nombre de la mascota.
 - `src/reporte.js`: carga los datos de la clínica y muestra el reporte de historiales.
 - `src/Cola.js`: cola FIFO con frente y final, hecha con nodos. Encolar y desencolar en O(1).
+- `src/Recepcion.js`: dos colas (urgencias y generales). Atiende primero urgencias y respeta el orden de llegada en cada una.
+- `src/simulacion.js`: simula la mañana del sábado y muestra el orden, las esperas y los promedios.
 - `bitacora.md`: diagramas, casos borde, complejidades y la comparación lista vs. arreglo.

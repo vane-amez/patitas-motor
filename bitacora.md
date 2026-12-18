@@ -227,3 +227,62 @@ Resultado: la Cola con nodos fue unas 550 veces más rápida.
 - Encolar es O(1) en las dos: push agrega al final sin mover nada, y la Cola usa la referencia final.
 
 Conclusión: para una fila de turnos, la Cola con nodos es la mejor opción, porque llamar al siguiente no depende de cuántos estén esperando.
+
+
+## Día 2 · MiniReto 6 · Urgencias primero
+
+### Regla de atención
+
+- Las urgencias van antes que cualquier consulta general.
+- Entre urgencias se respeta el orden de llegada, y entre generales también.
+- Solo se puede atender a quien ya llegó.
+- Cada atención dura 20 minutos y hay un solo consultorio.
+
+### Cálculo a mano (antes de programar)
+
+Cada vez que el consultorio queda libre, miro quién ya llegó y elijo:
+
+- 8:00 · Llegó Toby (G). Es el único. Se atiende a Toby de 8:00 a 8:20.
+- 8:20 · Esperan Max (G 8:05), Luna (U 8:10) y Simón (G 8:20, llega justo ahora). Hay urgencia: Luna, de 8:20 a 8:40.
+- 8:40 · Esperan Max, Simón, Kira (U 8:25) y Nala (G 8:40, llega justo ahora). Hay urgencia: Kira, de 8:40 a 9:00.
+- 9:00 · Llega Rocky (U 9:00). Es urgencia: Rocky, de 9:00 a 9:20.
+- 9:20 · Ya no hay urgencias. Pasa el primer general que llegó: Max, de 9:20 a 9:40.
+- 9:40 · Sigue Simón, de 9:40 a 10:00.
+- 10:00 · Sigue Nala, de 10:00 a 10:20.
+
+### Resultado a mano
+
+- Toby · General · llegó 8:00 · atendido 8:00 · espera 0 min
+- Luna · Urgencia · llegó 8:10 · atendida 8:20 · espera 10 min
+- Kira · Urgencia · llegó 8:25 · atendida 8:40 · espera 15 min
+- Rocky · Urgencia · llegó 9:00 · atendido 9:00 · espera 0 min
+- Max · General · llegó 8:05 · atendido 9:20 · espera 75 min
+- Simón · General · llegó 8:20 · atendido 9:40 · espera 80 min
+- Nala · General · llegó 8:40 · atendida 10:00 · espera 80 min
+
+Promedios:
+
+- Urgencias: (10 + 15 + 0) / 3 = 8,33 min
+- Generales: (0 + 75 + 80 + 80) / 4 = 58,75 min
+
+
+### Comparación: programa vs. cálculo a mano
+
+Resultado de node src/simulacion.js:
+
+- Orden: Toby -> Luna -> Kira -> Rocky -> Max -> Simón -> Nala
+- Esperas: Toby 0, Luna 10, Kira 15, Rocky 0, Max 75, Simón 80, Nala 80 minutos
+- Promedio urgencias: 8,33 min
+- Promedio generales: 58,75 min
+
+El programa coincide con el cálculo a mano en el orden, en las horas de atención y en los promedios.
+
+Revisión de las reglas:
+
+- Nadie fue atendido antes de llegar: el programa solo registra a quien ya llegó a la hora del reloj.
+- Ninguna consulta general pasó mientras había una urgencia esperando: Max, Simón y Nala pasaron solo cuando la cola de urgencias quedó vacía (9:20).
+- Dentro de cada tipo se respetó la llegada: Luna, Kira, Rocky en urgencias, y Toby, Max, Simón, Nala en generales.
+
+Caso que revisé con cuidado: Simón llega a las 8:20 y Nala a las 8:40, justo cuando el consultorio se libera. Por eso el programa registra primero las llegadas (con <= reloj) y después llama al siguiente. Si llamara primero, Simón y Nala quedarían por fuera de esa revisión.
+
+Observación: las generales esperaron en promedio mucho más (58,75 min) porque las tres urgencias pasaron adelante.
