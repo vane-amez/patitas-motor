@@ -133,3 +133,33 @@ En los tres casos el tamanio baja en 1.
 - Pero cada nodo solo conoce al siguiente, no al anterior. La cola no sabe quién está detrás de ella.
 - Por eso hay que empezar en la cabeza y recorrer hasta encontrar el penúltimo. Eso es O(n).
 - Agregar al final es O(1) porque solo se necesita la cola. Eliminar al final necesita el penúltimo, y ese no lo tenemos guardado.
+
+
+
+## Día 1 · MiniReto 4 · Patitas v0.1: historiales completos
+
+### RegistroClinico
+
+- RegistroClinico guarda un objeto donde la clave es el nombre de la mascota y el valor es su ListaEnlazada.
+- registrarAtencion crea el historial si la mascota es nueva y agrega la atención al final (O(1)).
+- El reporte recorre cada historial para mostrar las atenciones y sumar el costo, y usa buscar para la vacunación.
+
+### Lista enlazada vs. arreglo
+
+| Operación | ListaEnlazada | Arreglo |
+|---|---|---|
+| Agregar al final | O(1) | O(1) |
+| Agregar al inicio | O(1) | O(n) |
+| Acceder a la atención número k | O(n) | O(1) |
+| Buscar | O(n) | O(n) |
+| Eliminar la primera | O(1) | O(n) |
+
+¿Por qué?
+
+- Agregar al final: la lista va directo a la cola; el arreglo usa push.
+- Agregar al inicio: la lista solo cambia la cabeza; el arreglo (unshift) tiene que correr todos los elementos un puesto.
+- Acceder a la k: la lista tiene que avanzar nodo por nodo desde la cabeza; el arreglo va directo con arreglo[k].
+- Buscar: en los dos hay que revisar uno por uno hasta encontrarlo.
+- Eliminar la primera: la lista solo mueve la cabeza al siguiente; el arreglo (shift) tiene que correr todos los elementos un puesto.
+
+Conclusión: la lista enlazada es mejor para agregar y quitar al inicio. El arreglo es mejor para ir directo a una posición.
