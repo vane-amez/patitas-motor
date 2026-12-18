@@ -475,3 +475,61 @@ La pila se muestra de abajo hacia arriba (la última llamada queda a la derecha)
 Resultado: contarServicios(Cirugías) = 3.
 
 La pila nunca tuvo más de 2 llamadas a la vez porque Cirugías solo tiene 2 niveles. Cada llamada espera a que termine la de arriba antes de seguir (LIFO, como la Pila del MiniReto 7).
+
+
+
+## Día 3 · MiniReto 10 · Buscar en profundidad: rutas y paquetes
+
+### Diseño de cada función
+
+**buscarServicio(categoria, nombre)**
+
+- Caso base: si el servicio está en esta categoría, lo devuelve. Si no hay subcategorías y no lo encontró, devuelve null.
+- Reducción: busca en cada subcategoría.
+- Combinación: apenas una subcategoría lo encuentra, lo devuelve y no revisa las demás (retorno temprano).
+
+**rutaDeServicio(categoria, nombre)**
+
+- Caso base: si el servicio está aquí, devuelve [categoría, servicio].
+- Reducción: busca la ruta en cada subcategoría.
+- Combinación: si una subcategoría devuelve una ruta, le agrega el nombre de esta categoría al inicio (unshift).
+
+**precioPaquete(categoria)**
+
+- Separo en dos funciones: sumarServicios (recursiva, solo suma) y precioPaquete (principal, aplica el descuento una vez).
+- Caso base de sumarServicios: sin subcategorías, devuelve la suma de sus servicios.
+- Combinación: sus precios + la suma de cada subcategoría.
+
+**serviciosEnRango(categoria, min, max)**
+
+- La principal crea un arreglo vacío y llama a la auxiliar recolectarEnRango.
+- La auxiliar guarda los servicios de esta categoría que están en el rango y se llama con cada subcategoría.
+- Caso base: sin subcategorías, solo revisa sus servicios.
+
+### Resultados de las pruebas
+
+- buscarServicio: Consulta general (primer nivel) revisó 2 de 7 categorías; Cardiología (más profunda) revisó 3; Peluquería devuelve null después de revisar las 7. Esto demuestra que se detiene apenas encuentra el servicio.
+- rutaDeServicio: Gata -> Patitas > Cirugías > Esterilización > Gata. Cardiología -> Patitas > Consultas > Especializada > Cardiología. Peluquería -> null.
+- precioPaquete: Vacunas $117.000, Especializada $216.000, Cirugías $702.000, catálogo completo $1.170.000, categoría vacía $0.
+- serviciosEnRango($80.000 a $150.000): Consulta a domicilio, Dermatología, Cardiología, Con anestesia y Triple felina (5 servicios).
+
+### El error más común: aplicar el descuento en cada llamada
+
+Si el descuento se pone dentro de la función recursiva, cada nivel vuelve a descontar 10 %:
+
+    return total * 0.9; // dentro de la recursiva: MAL
+
+Con Cirugías:
+
+- Esterilización: (280.000 + 350.000) x 0,9 = 567.000
+- Limpieza dental: 150.000 x 0,9 = 135.000
+- Cirugías: (567.000 + 135.000) x 0,9 = 631.800
+
+Resultado incorrecto: $631.800. El correcto es $702.000.
+
+¿Por qué está mal?
+
+- Los servicios de Esterilización y Limpieza dental recibieron el descuento dos veces: una en su categoría y otra en Cirugías. Eso es casi 19 % de descuento, no 10 %.
+- Mientras más niveles tenga el catálogo, más veces se repite. Con el catálogo completo daría $970.380 en vez de $1.170.000.
+
+Corrección: separar la suma del descuento. sumarServicios suma todo sin descuento (780.000) y precioPaquete aplica el 10 % una sola vez al final (780.000 x 0,9 = 702.000).

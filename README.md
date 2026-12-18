@@ -34,6 +34,7 @@ node pruebas/casosBorde.js    # buscar, insertar después y eliminar (casos bord
 node pruebas/cola.js          # cola de turnos de la recepción (FIFO)
 node pruebas/compararCola.js  # Cola vs. arreglo con 100.000 turnos
 node pruebas/editor.js        # deshacer y rehacer con dos pilas
+node pruebas/busquedas.js     # búsqueda, rutas, paquetes y rango de precios
 ```
 
 ## Funcionalidades
