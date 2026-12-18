@@ -286,3 +286,85 @@ Revisión de las reglas:
 Caso que revisé con cuidado: Simón llega a las 8:20 y Nala a las 8:40, justo cuando el consultorio se libera. Por eso el programa registra primero las llegadas (con <= reloj) y después llama al siguiente. Si llamara primero, Simón y Nala quedarían por fuera de esa revisión.
 
 Observación: las generales esperaron en promedio mucho más (58,75 min) porque las tres urgencias pasaron adelante.
+
+
+
+## Día 2 · MiniReto 7 · Deshacer y rehacer: la pila
+
+### ¿Pila con nodos o con arreglo?
+
+La hice con nodos. Razones:
+
+- Ya tengo la clase Nodo y la reutilizo, igual que en la Cola.
+- Apilar y desapilar solo cambian la referencia tope: siempre O(1), sin depender del tamaño.
+- Con un arreglo también funcionaría (push y pop son O(1) en promedio), porque solo se trabaja por un extremo. Pero elegí nodos para mantener todo el motor con la misma idea.
+
+Cómo funciona: el tope es el último que entró. Cada nodo nuevo apunta al que estaba arriba.
+
+- tope -> [C] -> [B] -> [A] -> null (C fue el último en entrar, sale primero)
+
+### Complejidad de la Pila
+
+- apilar: O(1). Solo cambia tope.
+- desapilar: O(1). Solo mueve tope al siguiente.
+- verTope: O(1). Mira el dato de tope.
+- estaVacia: O(1). Revisa cantidad.
+- tamanio: O(1). Devuelve cantidad.
+
+### Cómo funciona deshacer y rehacer
+
+- Cada acción se guarda en la pila de deshacer como un objeto: qué se hizo (agregar o eliminar), a qué mascota y con qué atención.
+- Al eliminar también guardo la atención que estaba antes, para devolverla a su mismo lugar.
+- Deshacer: saco la última acción de la pila de deshacer, hago lo contrario y la paso a la pila de rehacer.
+- Rehacer: saco la última de la pila de rehacer, la vuelvo a hacer y la paso a la pila de deshacer.
+- Regla: si hago una acción nueva, la pila de rehacer se vacía.
+
+### Traza de la secuencia (mascota: Lola)
+
+Las pilas se muestran con el tope primero.
+
+1. agregar A
+- Historial: [A]
+- Deshacer: agregar A
+- Rehacer: (vacía)
+
+2. agregar B
+- Historial: [A, B]
+- Deshacer: agregar B, agregar A
+- Rehacer: (vacía)
+
+3. eliminar A
+- Historial: [B]
+- Deshacer: eliminar A, agregar B, agregar A
+- Rehacer: (vacía)
+
+4. deshacer (se revierte "eliminar A": A vuelve al inicio)
+- Historial: [A, B]
+- Deshacer: agregar B, agregar A
+- Rehacer: eliminar A
+
+5. deshacer (se revierte "agregar B": se quita B)
+- Historial: [A]
+- Deshacer: agregar A
+- Rehacer: agregar B, eliminar A
+
+6. rehacer (se vuelve a hacer "agregar B")
+- Historial: [A, B]
+- Deshacer: agregar B, agregar A
+- Rehacer: eliminar A
+
+7. agregar C (acción nueva: se vacía rehacer)
+- Historial: [A, B, C]
+- Deshacer: agregar C, agregar B, agregar A
+- Rehacer: (vacía)
+
+8. rehacer (no hace nada porque la pila de rehacer está vacía)
+- Historial: [A, B, C]
+- Deshacer: agregar C, agregar B, agregar A
+- Rehacer: (vacía)
+
+### Verificación
+
+- node pruebas/editor.js muestra OK en los ocho pasos: el historial y el tamaño de las dos pilas son los esperados.
+- El último rehacer devuelve false y no cambia nada, porque "eliminar A" se perdió al hacer la acción nueva (agregar C).
+- Deshacer y rehacer con las pilas vacías devuelven false sin errores.
