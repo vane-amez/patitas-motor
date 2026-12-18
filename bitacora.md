@@ -399,3 +399,79 @@ Las pilas se muestran con el tope primero.
 | Recepcion | FIFO (dos colas con prioridad) | Atiende urgencias antes que generales | registrarLlegada O(1), llamarSiguiente O(1) |
 | Pila | LIFO | Guarda las acciones para deshacer y rehacer | apilar O(1), desapilar O(1), verTope O(1) |
 | Editor | LIFO (dos pilas) | Deshacer y rehacer cambios en los historiales | agregar O(1), eliminar O(n), deshacer/rehacer O(n) (sacar de la pila es O(1), pero ajustar la lista puede recorrerla) |
+
+
+
+## Día 3 · MiniReto 9 · El catálogo de servicios anidado
+
+### ¿Qué es la recursión?
+
+Una función recursiva se llama a sí misma con un problema más pequeño. Cada categoría tiene subcategorías con la misma forma, así que la misma función sirve para todos los niveles.
+
+Cada función recursiva tiene tres partes:
+
+- Caso base: cuándo se detiene sin volver a llamarse.
+- Reducción: con qué problema más pequeño se vuelve a llamar.
+- Combinación: cómo junta los resultados.
+
+### Diseño de contarServicios(categoria)
+
+- Caso base: si la categoría no tiene subcategorías, devuelve solo la cantidad de sus servicios. El for...of no da ninguna vuelta, así que no se vuelve a llamar.
+- Reducción: se llama a sí misma con cada subcategoría (un nivel más abajo).
+- Combinación: suma sus propios servicios más lo que devuelve cada subcategoría.
+
+### Diseño de listarCatalogo(categoria, nivel)
+
+- Caso base: si no tiene subcategorías, imprime su nombre y sus servicios y termina.
+- Reducción: se llama con cada subcategoría y nivel + 1.
+- Combinación: no suma nada; imprime en orden (primero el nombre, luego los servicios, luego las subcategorías). La sangría es "  ".repeat(nivel).
+
+### Diseño de profundidad(categoria)
+
+- Caso base: si no tiene subcategorías, devuelve 1 (ella misma es un nivel).
+- Reducción: se llama con cada subcategoría.
+- Combinación: 1 + la profundidad más grande de sus subcategorías.
+
+### Resultados
+
+Catálogo original (node pruebas/catalogo.js):
+
+- contarServicios: 9
+- profundidad: 3 niveles (Patitas -> Consultas -> Especializada)
+- listarCatalogo muestra cada nivel con 2 espacios más de sangría.
+
+Después de agregar Oftalmología dentro de Especializada:
+
+- contarServicios: 10
+- profundidad: 4 niveles (Patitas -> Consultas -> Especializada -> Oftalmología)
+- listarCatalogo muestra Oftalmología más adentro que Especializada.
+
+No cambié el código de las funciones. Se actualizaron solas porque la recursión baja por todas las subcategorías que haya, sin importar cuántos niveles tenga el catálogo.
+
+### Traza de la pila de llamadas: contarServicios(Cirugías)
+
+Cirugías tiene 0 servicios propios y dos subcategorías: Esterilización (2 servicios) y Limpieza dental (1 servicio).
+
+La pila se muestra de abajo hacia arriba (la última llamada queda a la derecha).
+
+1. Se llama contarServicios(Cirugías). total = 0.
+- Pila: [Cirugías]
+
+2. Cirugías llama contarServicios(Esterilización). total = 2. No tiene subcategorías (caso base).
+- Pila: [Cirugías, Esterilización]
+
+3. Esterilización devuelve 2 y sale de la pila. Cirugías suma: total = 0 + 2 = 2.
+- Pila: [Cirugías]
+
+4. Cirugías llama contarServicios(Limpieza dental). total = 1. No tiene subcategorías (caso base).
+- Pila: [Cirugías, Limpieza dental]
+
+5. Limpieza dental devuelve 1 y sale de la pila. Cirugías suma: total = 2 + 1 = 3.
+- Pila: [Cirugías]
+
+6. Cirugías devuelve 3 y sale de la pila.
+- Pila: (vacía)
+
+Resultado: contarServicios(Cirugías) = 3.
+
+La pila nunca tuvo más de 2 llamadas a la vez porque Cirugías solo tiene 2 niveles. Cada llamada espera a que termine la de arriba antes de seguir (LIFO, como la Pila del MiniReto 7).

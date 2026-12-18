@@ -56,4 +56,5 @@ node pruebas/editor.js        # deshacer y rehacer con dos pilas
 - `src/Editor.js`: envuelve al RegistroClinico y permite deshacer y rehacer con dos pilas.
 - `src/simulacion.js`: simulación integrada de la mañana del sábado.
 - `src/reporte.js`: reporte de historiales de la v0.1.
+- `src/catalogo.js`: catálogo de servicios anidado y funciones recursivas para contar, listar y medir su profundidad.
 - `bitacora.md`: diagramas, trazas, cálculos a mano, complejidades y tablas comparativas.
